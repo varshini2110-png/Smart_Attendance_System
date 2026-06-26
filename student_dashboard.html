@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>SmartAttend | Student Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { background:linear-gradient(180deg,#fffde7,#fff9c4); font-family:"Poppins",sans-serif; margin:0; overflow-x:hidden; animation:fadeInBody 1s ease; }
+    @keyframes fadeInBody { from{opacity:0;transform:translateY(-10px);} to{opacity:1;transform:translateY(0);} }
+    .navbar { background:#fbc02d; color:white; display:flex; justify-content:space-between; align-items:center; padding:15px 20px; font-size:22px; font-weight:bold; box-shadow:0 2px 8px rgba(0,0,0,0.15); }
+    .nav-right { display:flex; align-items:center; gap:14px; }
+    .welcome { color:white; font-size:14px; font-weight:600; }
+    .logout-btn { background:white; color:#fbc02d; border:none; font-weight:bold; padding:8px 15px; border-radius:8px; cursor:pointer; }
+    .logout-btn:hover { background:#fff9c4; }
+    .container { padding:20px; display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+    .card { background:white; border-radius:15px; padding:20px; box-shadow:0 6px 20px rgba(0,0,0,0.15); transition:transform 0.3s ease; }
+    .card:hover { transform:scale(1.03); }
+    h3 { color:#fbc02d; border-bottom:2px solid #fbc02d; padding-bottom:5px; }
+    #logoutOverlay { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.55); justify-content:center; align-items:center; z-index:9999; }
+    .logout-box { background:white; border-radius:20px; width:300px; text-align:center; box-shadow:0 10px 40px rgba(0,0,0,0.3); overflow:hidden; animation:popIn 0.3s ease; }
+    @keyframes popIn { from{opacity:0;transform:scale(0.7)} to{opacity:1;transform:scale(1)} }
+    .logout-header { background:linear-gradient(135deg,#f57c00,#ffa726); padding:22px 20px 16px; }
+    .logout-icon { font-size:42px; }
+    .logout-title { color:white; font-weight:700; font-size:16px; margin-top:6px; }
+    .logout-body { padding:16px 20px 22px; }
+    .logout-body p { font-size:14px; color:#444; margin-bottom:18px; }
+    .btn-yes { background:#f57c00; color:white; border:none; padding:10px 24px; border-radius:50px; font-weight:700; font-size:14px; cursor:pointer; margin-right:8px; }
+    .btn-no { background:#eee; color:#555; border:none; padding:10px 24px; border-radius:50px; font-weight:700; font-size:14px; cursor:pointer; }
+  </style>
+</head>
+<body>
+
+<div class="navbar">
+  <span>🎓 Student Dashboard</span>
+  <div class="nav-right">
+    <span class="welcome" id="welcomeUser">Welcome</span>
+    <button class="logout-btn" onclick="showLogout()">Logout</button>
+  </div>
+</div>
+
+<div id="logoutOverlay">
+  <div class="logout-box">
+    <div class="logout-header">
+      <div class="logout-icon">🚪</div>
+      <div class="logout-title">Logout</div>
+    </div>
+    <div class="logout-body">
+      <p>Are you sure you want to logout?</p>
+      <button class="btn-yes" onclick="confirmLogout()">Yes, Logout</button>
+      <button class="btn-no" onclick="closeLogout()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="card">
+    <h3>📈 Attendance Trend</h3>
+    <canvas id="attendanceChart" height="150"></canvas>
+  </div>
+  <div class="card">
+    <h3>📘 Marks Overview</h3>
+    <canvas id="marksChart" height="150"></canvas>
+    <p style="text-align:center;">Average Marks: <b>85%</b></p>
+  </div>
+  <div class="card" style="grid-column:span 2;">
+    <h3>📊 Subject-Wise Attendance</h3>
+    <canvas id="subjectChart" height="200"></canvas>
+  </div>
+  <div class="card" style="grid-column:span 2;">
+    <h3>🤖 Smart Insights</h3>
+    <ul>
+      <li>📈 You're doing great! Maintain attendance above 85% to stay safe.</li>
+      <li>💬 Missed most classes on Mondays – try attending all this week!</li>
+      <li>🎯 AI predicts your next month attendance will be <b>91%</b>.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+  window.addEventListener("DOMContentLoaded", function() {
+    var accounts = JSON.parse(localStorage.getItem("smartAttendAccounts") || "{}");
+    var lastUser = localStorage.getItem("smartAttendCurrentUser");
+    var el = document.getElementById("welcomeUser");
+    if (el && lastUser && accounts[lastUser]) {
+      el.innerText = "Welcome, " + accounts[lastUser].name;
+    }
+  });
+
+  function showLogout() { document.getElementById("logoutOverlay").style.display = "flex"; }
+  function closeLogout() { document.getElementById("logoutOverlay").style.display = "none"; }
+  function confirmLogout() {
+    localStorage.removeItem("smartAttendCurrentUser");
+    window.location.href = "index.html";
+  }
+
+  new Chart(document.getElementById('attendanceChart'), {
+    type: 'line',
+    data: { labels:['June','July','Aug','Sep','Oct'], datasets:[{data:[88,90,85,87,89],borderColor:'#fbc02d',fill:true,backgroundColor:'rgba(251,192,45,0.3)',tension:0.3}] },
+    options: { plugins:{legend:{display:false}}, scales:{y:{suggestedMax:100}} }
+  });
+
+  new Chart(document.getElementById('marksChart'), {
+    type: 'bar',
+    data: { labels:['Test 1','Test 2','Test 3'], datasets:[{data:[82,88,85],backgroundColor:['#fbc02d','#ffee58','#fdd835']}] },
+    options: { plugins:{legend:{display:false}}, scales:{y:{suggestedMax:100}} }
+  });
+
+  new Chart(document.getElementById('subjectChart'), {
+    type: 'bar',
+    data: { labels:['Cyber Security','IoT','Cloud','Python','DSA'], datasets:[{data:[90,85,88,92,87],backgroundColor:['#fbc02d','#fdd835','#ffee58','#fff176','#ffeb3b']}] },
+    options: { plugins:{legend:{display:false}}, scales:{y:{suggestedMax:100}} }
+  });
+</script>
+
+</body>
+</html>

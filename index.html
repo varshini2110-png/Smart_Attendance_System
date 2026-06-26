@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SmartAttend | Login</title>
+  <style>
+    body {
+      background: linear-gradient(180deg, #fffde7, #fff9c4);
+      font-family: "Poppins", sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .login-box {
+      background: white;
+      padding: 40px;
+      width: 340px;
+      text-align: center;
+      border-radius: 20px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+      animation: fadeIn 1s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .logo { color: #fbc02d; font-size: 34px; font-weight: 700; margin-bottom: 5px; }
+    p { color: #555; font-size: 14px; }
+    input, select {
+      width: 90%; padding: 10px; margin: 8px 0;
+      border-radius: 8px; border: 1px solid #ddd;
+      font-size: 15px;
+    }
+    button {
+      background: #fbc02d; color: white; border: none;
+      width: 95%; padding: 10px; border-radius: 8px;
+      font-weight: bold; font-size: 16px; cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover { background: #fdd835; transform: scale(1.03); }
+    .link-btn {
+      background: none; color: #fbc02d; border: none;
+      font-size: 13px; cursor: pointer; margin-top: 8px;
+      text-decoration: underline; width: auto; padding: 0;
+    }
+    .link-btn:hover { background: none; transform: none; color: #f9a825; }
+    footer { font-size: 12px; color: #777; margin-top: 10px; }
+
+    /* Modal overlay */
+    .modal-overlay {
+      display: none;
+      position: fixed; top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.4);
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal {
+      background: white;
+      padding: 35px;
+      width: 320px;
+      border-radius: 20px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+      text-align: center;
+      animation: fadeIn 0.4s ease;
+    }
+    .modal h2 { color: #fbc02d; margin-bottom: 15px; font-size: 20px; }
+    .modal input, .modal select {
+      width: 90%; padding: 10px; margin: 6px 0;
+      border-radius: 8px; border: 1px solid #ddd;
+      font-size: 14px;
+    }
+    .modal-close {
+      background: #eee; color: #555; margin-top: 8px;
+    }
+    .modal-close:hover { background: #ddd; transform: none; }
+
+    /* Success message */
+    .success-msg {
+      display: none;
+      background: #e8f5e9;
+      color: #2e7d32;
+      border: 1px solid #81c784;
+      border-radius: 10px;
+      padding: 12px;
+      margin: 10px 0;
+      font-size: 14px;
+      font-weight: bold;
+    }
+    .success-msg.active { display: block; }
+
+    /* Custom Popup */
+    .popup-overlay {
+      display: none;
+      position: fixed; top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.55);
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+    }
+    .popup-overlay.active { display: flex; }
+    .popup-box {
+      background: white;
+      border-radius: 20px;
+      width: 300px;
+      text-align: center;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+      animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      overflow: hidden;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.7); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .popup-header {
+      padding: 22px 20px 16px;
+      color: white;
+    }
+    .popup-header.error { background: linear-gradient(135deg, #e53935, #ef5350); }
+    .popup-header.success { background: linear-gradient(135deg, #2e7d32, #43a047); }
+    .popup-header.warning { background: linear-gradient(135deg, #f57c00, #ffa726); }
+    .popup-icon { font-size: 42px; margin-bottom: 6px; }
+    .popup-title { font-size: 16px; font-weight: 700; letter-spacing: 0.5px; }
+    .popup-body { padding: 16px 20px 22px; }
+    .popup-msg { font-size: 14px; color: #444; margin-bottom: 18px; line-height: 1.5; }
+    .popup-ok {
+      border: none; padding: 10px 36px;
+      border-radius: 50px; font-weight: 700;
+      font-size: 14px; cursor: pointer;
+      width: auto; color: white;
+      transition: 0.2s;
+    }
+    .popup-ok.error { background: #e53935; }
+    .popup-ok.error:hover { background: #c62828; transform: scale(1.05); }
+    .popup-ok.success { background: #2e7d32; }
+    .popup-ok.success:hover { background: #1b5e20; transform: scale(1.05); }
+    .popup-ok.warning { background: #f57c00; }
+    .popup-ok.warning:hover { background: #e65100; transform: scale(1.05); }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN BOX -->
+  <div class="login-box">
+    <h1 class="logo">SmartAttend</h1>
+    <p>Smart • Secure • Predictive</p>
+
+    <input type="text" id="username" placeholder="Enter Username" />
+    <input type="password" id="password" placeholder="Enter Password" />
+
+    <select id="role">
+      <option>-- Select Role --</option>
+      <option>Principal</option>
+      <option>HOD</option>
+      <option>Faculty</option>
+      <option>Student</option>
+    </select>
+
+    <!-- Success message shown after account creation -->
+    <div class="success-msg" id="successMsg">
+      ✅ Account Created Successfully! Please Login.
+    </div>
+
+    <button onclick="login()">Login</button>
+    <br/>
+    <button class="link-btn" onclick="openCreateAccount()">Create Account</button>
+
+    <footer>© 2025 SmartAttend</footer>
+  </div>
+
+  <!-- CREATE ACCOUNT MODAL -->
+  <div class="modal-overlay" id="createModal">
+    <div class="modal">
+      <h2>📝 Create Account</h2>
+
+      <input type="text" id="newName" placeholder="Full Name" />
+      <input type="text" id="newUsername" placeholder="Choose Username" />
+      <input type="email" id="newEmail" placeholder="Email Address" />
+      <input type="text" id="newPhone" placeholder="Phone Number" />
+      <select id="newRole">
+        <option>-- Select Role --</option>
+        <option>Principal</option>
+        <option>HOD</option>
+        <option>Faculty</option>
+        <option>Student</option>
+      </select>
+      <input type="password" id="newPassword" placeholder="Choose Password" />
+      <input type="password" id="confirmPassword" placeholder="Confirm Password" />
+
+      <button onclick="createAccount()" style="margin-top:10px;">Create Account</button>
+      <button class="modal-close" onclick="closeCreateAccount()">Cancel</button>
+    </div>
+  </div>
+
+  <!-- CUSTOM POPUP -->
+  <div class="popup-overlay" id="popupOverlay">
+    <div class="popup-box">
+      <div class="popup-header" id="popupHeader">
+        <div class="popup-icon" id="popupIcon">⚠️</div>
+        <div class="popup-title" id="popupTitle">Alert</div>
+      </div>
+      <div class="popup-body">
+        <div class="popup-msg" id="popupMsg">Message here</div>
+        <button class="popup-ok" id="popupOkBtn" onclick="closePopup()">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function showPopup(msg, type = "warning") {
+      const configs = {
+        error:   { icon: "✖", title: "Error",   },
+        success: { icon: "✔", title: "Success",  },
+        warning: { icon: "⚠", title: "Warning",  }
+      };
+      const c = configs[type];
+      document.getElementById('popupMsg').innerText = msg;
+      document.getElementById('popupIcon').innerText = c.icon;
+      document.getElementById('popupTitle').innerText = c.title;
+      document.getElementById('popupHeader').className = `popup-header ${type}`;
+      document.getElementById('popupOkBtn').className = `popup-ok ${type}`;
+      document.getElementById('popupOverlay').classList.add('active');
+    }
+    function closePopup() {
+      document.getElementById('popupOverlay').classList.remove('active');
+    }
+
+    // Open / close modal
+    function openCreateAccount() {
+      document.getElementById('createModal').classList.add('active');
+    }
+    function closeCreateAccount() {
+      document.getElementById('createModal').classList.remove('active');
+    }
+
+    // Create Account logic
+    function createAccount() {
+      const name     = document.getElementById('newName').value.trim();
+      const username = document.getElementById('newUsername').value.trim();
+      const email    = document.getElementById('newEmail').value.trim();
+      const phone    = document.getElementById('newPhone').value.trim();
+      const role     = document.getElementById('newRole').value;
+      const password = document.getElementById('newPassword').value.trim();
+      const confirm  = document.getElementById('confirmPassword').value.trim();
+
+      if (!name || !username || !email || !phone || !password || !confirm) {
+        showPopup("Please fill all fields!", "warning"); return;
+      }
+      if (role === "-- Select Role --") {
+        showPopup("Please select a role!", "warning"); return;
+      }
+      if (password !== confirm) {
+        showPopup("Passwords do not match!", "error"); return;
+      }
+
+      const accounts = JSON.parse(localStorage.getItem('smartAttendAccounts') || '{}');
+      if (accounts[username]) {
+        showPopup("Username already exists! Choose a different one.", "error"); return;
+      }
+      accounts[username] = { name, email, phone, role, password };
+      localStorage.setItem('smartAttendAccounts', JSON.stringify(accounts));
+
+      closeCreateAccount();
+      const msg = document.getElementById('successMsg');
+      msg.classList.add('active');
+      setTimeout(() => msg.classList.remove('active'), 4000);
+
+      document.getElementById('newName').value = '';
+      document.getElementById('newUsername').value = '';
+      document.getElementById('newEmail').value = '';
+      document.getElementById('newPhone').value = '';
+      document.getElementById('newPassword').value = '';
+      document.getElementById('confirmPassword').value = '';
+      document.getElementById('newRole').value = '-- Select Role --';
+    }
+
+    // Login logic
+    function login() {
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value.trim();
+      const role     = document.getElementById('role').value;
+
+      if (!username || !password) {
+        showPopup("Please enter username and password!", "warning"); return;
+      }
+      if (role === "-- Select Role --") {
+        showPopup("Please select your role before logging in!", "warning"); return;
+      }
+
+      const accounts = JSON.parse(localStorage.getItem('smartAttendAccounts') || '{}');
+      const user = accounts[username];
+
+      if (!user) {
+        showPopup("Account not found! Please create an account first.", "error"); return;
+      }
+      if (user.password !== password) {
+        showPopup("Incorrect password! Please try again.", "error"); return;
+      }
+
+      if (role === "Principal") {
+        window.location.href = "principal_dashboard.html";
+      } else if (role === "HOD") {
+        window.location.href = "hod_dashboard.html";
+      } else if (role === "Faculty") {
+        window.location.href = "faculty_dashboard.html";
+      } else if (role === "Student") {
+        window.location.href = "student_dashboard.html";
+      }
+    }
+  </script>
+
+</body>
+</html>

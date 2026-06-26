@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SmartAttend | Faculty Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+  <style>
+    body { background:linear-gradient(180deg,#fffde7,#fff9c4); font-family:"Poppins",sans-serif; margin:0; overflow-x:hidden; animation:fadeInBody 0.9s ease; }
+    @keyframes fadeInBody { from{opacity:0;transform:translateY(-8px)} to{opacity:1;transform:none} }
+    .navbar { background:#fbc02d; color:white; padding:14px 20px; font-size:20px; font-weight:700; box-shadow:0 2px 8px rgba(0,0,0,0.12); display:flex; justify-content:space-between; align-items:center; }
+    .nav-right { display:flex; align-items:center; gap:14px; }
+    .welcome { color:white; font-size:14px; font-weight:600; }
+    .logout-btn { background:white; color:#fbc02d; border:none; font-weight:bold; padding:8px 15px; border-radius:8px; cursor:pointer; box-shadow:0 4px 10px rgba(0,0,0,0.1); }
+    .logout-btn:hover { background:#fff9c4; }
+    .container { padding:20px; display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+    .card { background:white; border-radius:14px; padding:18px; box-shadow:0 6px 20px rgba(0,0,0,0.12); transition:transform .25s ease; }
+    .card:hover { transform:scale(1.02); box-shadow:0 10px 30px rgba(0,0,0,0.18); }
+    h3 { margin:0 0 10px 0; color:#fbc02d; border-bottom:2px solid #fbc02d; padding-bottom:6px; }
+    table { width:100%; border-collapse:collapse; margin-top:10px; font-size:14px; }
+    th, td { padding:8px 6px; text-align:center; border-bottom:1px solid #eee; }
+    th { background:#fbc02d; color:white; }
+    .action-btn { border:none; padding:6px 10px; border-radius:8px; cursor:pointer; font-weight:700; color:white; }
+    .warn { background:#ff7043; }
+    .counsel { background:#29b6f6; }
+    .app { background:#81c784; }
+    .badge { padding:6px 10px; border-radius:20px; font-weight:700; color:#fff; display:inline-block; }
+    .good { background:#81c784; }
+    .mid { background:#ffb74d; }
+    .bad { background:#e57373; }
+    #logoutOverlay { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.55); justify-content:center; align-items:center; z-index:9999; }
+    .logout-box { background:white; border-radius:20px; width:300px; text-align:center; box-shadow:0 10px 40px rgba(0,0,0,0.3); overflow:hidden; animation:popIn 0.3s ease; }
+    @keyframes popIn { from{opacity:0;transform:scale(0.7)} to{opacity:1;transform:scale(1)} }
+    .logout-header { background:linear-gradient(135deg,#f57c00,#ffa726); padding:22px 20px 16px; }
+    .logout-icon { font-size:42px; }
+    .logout-title { color:white; font-weight:700; font-size:16px; margin-top:6px; }
+    .logout-body { padding:16px 20px 22px; }
+    .logout-body p { font-size:14px; color:#444; margin-bottom:18px; }
+    .btn-yes { background:#f57c00; color:white; border:none; padding:10px 24px; border-radius:50px; font-weight:700; font-size:14px; cursor:pointer; margin-right:8px; }
+    .btn-no { background:#eee; color:#555; border:none; padding:10px 24px; border-radius:50px; font-weight:700; font-size:14px; cursor:pointer; }
+    @media(max-width:920px) { .container { grid-template-columns:1fr; padding:12px; } }
+  </style>
+</head>
+<body>
+
+<div class="navbar">
+  <span>SmartAttend • Faculty</span>
+  <div class="nav-right">
+    <span class="welcome" id="welcomeUser">Welcome</span>
+    <button class="logout-btn" onclick="showLogout()">Logout</button>
+  </div>
+</div>
+
+<div id="logoutOverlay">
+  <div class="logout-box">
+    <div class="logout-header">
+      <div class="logout-icon">🚪</div>
+      <div class="logout-title">Logout</div>
+    </div>
+    <div class="logout-body">
+      <p>Are you sure you want to logout?</p>
+      <button class="btn-yes" onclick="confirmLogout()">Yes, Logout</button>
+      <button class="btn-no" onclick="closeLogout()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- QR Code Card -->
+  <div class="card" style="grid-column:span 2; text-align:center;">
+    <h3>🟡 Dynamic Hybrid QR Code (Auto Refresh Every 60 sec)</h3>
+    <p id="qrStatus" style="color:#444;font-size:14px;">Secure QR Generating…</p>
+    <canvas id="qrCanvas" style="margin:auto;"></canvas>
+    <p style="margin-top:10px;font-size:13px;color:#777;">QR Expires In: <b id="timer">60</b> sec</p>
+    <div style="margin-top:20px;font-size:14px;color:#555;text-align:left;">
+      <b>QR Security:</b>
+      <ul>
+        <li>Dynamic Token 🔄 (Changes Every 60s)</li>
+        <li>Self-Destruct After Expiry 💣</li>
+        <li>GeoFence Ready 📍</li>
+        <li>Face Detection Compatible 😊</li>
+      </ul>
+    </div>
+    <h4 style="color:#fbc02d;margin-top:10px;">Today's Attendance Preview</h4>
+    <p style="font-size:14px;color:#555;">
+      Expected Students: <b id="expCount">60</b><br>
+      Present (scanned): <b id="presentCount">0</b><br>
+      Pending: <b id="pendingCount">60</b>
+    </p>
+  </div>
+
+  <!-- Weekly Attendance Chart -->
+  <div class="card">
+    <h3>📈 Class Attendance (Weekly)</h3>
+    <canvas id="classAttendance" height="140"></canvas>
+    <p style="margin-top:10px;color:#666;font-size:13px;">Average attendance this month: <b id="classAvg">86%</b></p>
+  </div>
+
+  <!-- Marks Chart -->
+  <div class="card">
+    <h3>📘 Class Marks (Recent Tests)</h3>
+    <canvas id="classMarks" height="140"></canvas>
+    <p style="margin-top:10px;color:#666;font-size:13px;">Class average marks: <b id="marksAvg">78%</b></p>
+  </div>
+
+  <!-- Student Table -->
+  <div class="card" style="grid-column:span 2;">
+    <h3>👩‍🎓 Student List — Attendance & Marks</h3>
+    <table id="studentTable">
+      <thead>
+        <tr><th>Roll</th><th>Name</th><th>Attendance %</th><th>Avg Marks</th><th>Status</th><th>Action</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <p style="color:#666;margin-top:8px;font-size:13px;">Tip: Click <b>Warn</b> to send auto-warning, <b>Counsel</b> to schedule a meeting.</p>
+  </div>
+
+  <!-- Insights -->
+  <div class="card" style="grid-column:span 2;">
+    <h3>🤖 Quick Insights & Actions</h3>
+    <ul style="color:#555">
+      <li>⚠️ 4 students below 75% attendance — focus on lab sessions.</li>
+      <li>📅 Best time to schedule make-up: Friday 3–5 PM.</li>
+      <li>💬 Quick actions: select a student → press action button to simulate notify.</li>
+    </ul>
+  </div>
+
+</div>
+
+<script>
+  // Welcome username
+  window.addEventListener("DOMContentLoaded", function() {
+    var accounts = JSON.parse(localStorage.getItem("smartAttendAccounts") || "{}");
+    var lastUser = localStorage.getItem("smartAttendCurrentUser");
+    var el = document.getElementById("welcomeUser");
+    if (el && lastUser && accounts[lastUser]) {
+      el.innerText = "Welcome, " + accounts[lastUser].name;
+    }
+  });
+
+  // Logout
+  function showLogout() { document.getElementById("logoutOverlay").style.display = "flex"; }
+  function closeLogout() { document.getElementById("logoutOverlay").style.display = "none"; }
+  function confirmLogout() {
+    localStorage.removeItem("smartAttendCurrentUser");
+    window.location.href = "index.html";
+  }
+
+  // QR Code
+  var countdown = 60;
+  function generateDynamicQR() {
+    var token = "QR-" + Date.now() + "-" + Math.random().toString(36).substring(2, 10);
+    document.getElementById("qrStatus").innerText = "QR Active Token: " + token;
+    QRCode.toCanvas(document.getElementById("qrCanvas"), token, function(error) {
+      if (error) console.error(error);
+    });
+    countdown = 60;
+    document.getElementById("timer").innerText = countdown;
+  }
+  setInterval(function() {
+    countdown--;
+    document.getElementById("timer").innerText = countdown;
+    if (countdown <= 0) generateDynamicQR();
+  }, 1000);
+  generateDynamicQR();
+
+  // Student data
+  var students = [
+    {roll:"CS301", name:"Varshini", att:94, marks:91},
+    {roll:"CS302", name:"Kaviya",   att:74, marks:72},
+    {roll:"CS303", name:"Hari",     att:80, marks:78},
+    {roll:"CS304", name:"Deepa",    att:69, marks:65},
+    {roll:"CS305", name:"Raghu",    att:88, marks:83},
+    {roll:"CS306", name:"Sonia",    att:76, marks:70}
+  ];
+
+  var tbody = document.querySelector("#studentTable tbody");
+  students.forEach(function(s) {
+    var tr = document.createElement("tr");
+    tr.innerHTML =
+      "<td>" + s.roll + "</td>" +
+      "<td style='text-align:left;padding-left:12px'>" + s.name + "</td>" +
+      "<td>" + s.att + "%</td>" +
+      "<td>" + s.marks + "%</td>" +
+      "<td>" + statusBadge(s.att) + "</td>" +
+      "<td>" +
+        "<button class='action-btn warn' onclick=\"alert('Warning sent to " + s.name + "')\">Warn</button> " +
+        "<button class='action-btn counsel' onclick=\"alert('Counsel scheduled for " + s.name + "')\">Counsel</button> " +
+        "<button class='action-btn app' onclick=\"alert('Appreciation sent to " + s.name + "')\">Appreciate</button>" +
+      "</td>";
+    tbody.appendChild(tr);
+  });
+
+  function statusBadge(att) {
+    if (att >= 90) return '<span class="badge good">Excellent</span>';
+    if (att >= 75) return '<span class="badge mid">Satisfactory</span>';
+    return '<span class="badge bad">At Risk</span>';
+  }
+
+  // Charts
+  new Chart(document.getElementById("classAttendance"), {
+    type: "line",
+    data: { labels:["Week 1","Week 2","Week 3","Week 4"], datasets:[{data:[88,85,90,86],borderColor:"#fbc02d",backgroundColor:"rgba(251,192,45,0.18)",tension:0.3,fill:true}] },
+    options: { plugins:{legend:{display:false}}, scales:{y:{suggestedMin:50,suggestedMax:100}} }
+  });
+
+  new Chart(document.getElementById("classMarks"), {
+    type: "bar",
+    data: { labels:["Test1","Test2","Test3"], datasets:[{data:[75,80,79],backgroundColor:["#fbc02d","#ffee58","#fdd835"]}] },
+    options: { plugins:{legend:{display:false}}, scales:{y:{suggestedMin:0,suggestedMax:100}} }
+  });
+
+  var avgAtt = Math.round(students.reduce(function(a,b){return a+b.att;},0)/students.length);
+  var avgMarks = Math.round(students.reduce(function(a,b){return a+b.marks;},0)/students.length);
+  document.getElementById("classAvg").innerText = avgAtt + "%";
+  document.getElementById("marksAvg").innerText = avgMarks + "%";
+</script>
+
+</body>
+</html>
